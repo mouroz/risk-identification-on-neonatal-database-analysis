@@ -1,0 +1,6 @@
+example/
+out/
+__pycache__/
+tools/
+.claude/
+.annotations/

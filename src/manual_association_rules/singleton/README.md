@@ -1,0 +1,1 @@
+Rule generation for premise -> consequence where both premise and consequence are singular attributes
