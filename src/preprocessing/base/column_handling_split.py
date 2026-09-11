@@ -37,9 +37,14 @@ class ColumnsAfterSplit(Enum):
     
     POSITIVE_PRESSURE_VENTILATION = auto_split_column(ColumnNames.TYPE_OF_RESSUCITATION, "(MI)PP.Ventilation")
     ADVANCED_VENTILATION = auto_split_column(ColumnNames.TYPE_OF_RESSUCITATION, "(MI)Advanced.Ventilation")
+ 
+    LOW_BIRTH_WEIGHT = auto_split_column(ColumnNames.BIRTH_WEIGHT, "(BC)Low.Birth.Weight")
+    VERY_LOW_BIRTH_WEIGHT = auto_split_column(ColumnNames.BIRTH_WEIGHT, "(BC)Very.Low.Birth.Weight")
+    EXTREMELY_LOW_BIRTH_WEIGHT = auto_split_column(ColumnNames.BIRTH_WEIGHT, "(BC)Extremely.Low.Birth.Weight")
 
+    # VERY_PRETERM = auto_split_column(ColumnNames.GESTATIONAL_AGE, "(BC)Very.Preterm")
+    # PRETERM = auto_split_column(ColumnNames.GESTATIONAL_AGE, "(BC)Preterm")
     
-
     def apgar1_split(df: pd.DataFrame):
         name = ColumnNames.APGAR1.value.label
         normal = ColumnsAfterSplit.APGAR1_NORMAL.value.label
@@ -77,11 +82,36 @@ class ColumnsAfterSplit(Enum):
         df[cs] = df[name].replace({2: YES, 1: NO}) 
         df[nvd] = df[name].replace({1: YES, 2: NO})
         df = df.drop(columns=[name], inplace=True)
+        
+    def split_birth_weight(df: pd.DataFrame):
+        name = ColumnNames.BIRTH_WEIGHT.value.label
+        low = ColumnsAfterSplit.LOW_BIRTH_WEIGHT.value.label
+        very_low = ColumnsAfterSplit.VERY_LOW_BIRTH_WEIGHT.value.label
+        extremely_low = ColumnsAfterSplit.EXTREMELY_LOW_BIRTH_WEIGHT.value.label
+    
+        #https://iris.who.int/bitstream/handle/10665/108284/E68459.pdf
+        df[low] = np.where((df[name] >= 1500) & (df[name] < 2500), YES, NO)
+        df[very_low] = np.where((df[name] >= 1000) & (df[name] < 1500), YES, NO)
+        df[extremely_low] = np.where(df[name] < 1000, YES, NO)
+        df = df.drop(columns=[name], inplace=True)
+       
+    # ESTIMATED USE OF PRAGNANCYAGE COLUMN, BUT NOT PRESENT ON DATASET DESCRIPTION 
+    # def split_gestational_age(df: pd.DataFrame): 
+    #     name = ColumnNames.GESTATIONAL_AGE.value.label
+    #     very_preterm = ColumnsAfterSplit.VERY_PRETERM.value.label
+    #     preterm = ColumnsAfterSplit.PRETERM.value.label
+        
+    #     #https://iris.who.int/bitstream/handle/10665/363697/9789240058262-eng.pdf
+    #     df[very_preterm] = np.where((df[name] >= 28) & (df[name] < 32), YES, NO)
+    #     df[preterm] = np.where((df[name] >= 32) & (df[name] < 37), YES, NO)
+    #     df = df.drop(columns=[name], inplace=True)
     
     def split_all(df: pd.DataFrame):
         ColumnsAfterSplit.apgar1_split(df)
         ColumnsAfterSplit.apgar5_split(df)
         ColumnsAfterSplit.split_type_of_ressucitation(df)
         ColumnsAfterSplit.split_labor_type(df)
+        ColumnsAfterSplit.split_birth_weight(df)
+        # ColumnsAfterSplit.split_gestational_age(df)
         
 

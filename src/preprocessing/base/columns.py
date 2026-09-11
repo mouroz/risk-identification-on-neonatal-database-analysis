@@ -85,6 +85,11 @@ class ColumnNames(Enum):
         "apgar5", HandlingMethod.SPLIT
     )
     
+    BIRTH_WEIGHT = auto_column("BirthWeight", HandlingMethod.SPLIT)
+    
+    # GESTATIONAL_AGE = auto_column(
+    #     "gestationalAge", HandlingMethod.SPLIT)
+    
 
 
     #####################################
